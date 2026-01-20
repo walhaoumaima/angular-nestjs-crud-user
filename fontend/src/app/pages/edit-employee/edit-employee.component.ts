@@ -1,75 +1,78 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from "@angular/router";
 import { EmployeeService } from "../../services/employee.service";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { FormGroup, FormControl, Validators } from "@angular/forms";
 import { user } from "../shared/models/Employee";
 
 @Component({
   selector: 'app-edit-employee',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, ReactiveFormsModule],
   templateUrl: './edit-employee.component.html',
   styleUrls: ['./edit-employee.component.scss']
 })
 export class EmployeeEditComponent implements OnInit {
-  id!: string;
-  user!: user;
+  user: user = {
+    name: '',
+    email: ''
+  };
+  id: string = '';
+
+  // FormGroup pour la validation
+  employeeForm = new FormGroup({
+    name: new FormControl('', Validators.required),
+    email: new FormControl('', [Validators.required, Validators.email])
+  });
 
   constructor(
     private route: ActivatedRoute,
-    private service: EmployeeService,
+    private employeeService: EmployeeService,
     private router: Router
   ) {}
 
   ngOnInit() {
-  
-    // Récupération de l'ID depuis l'URL
-    this.id = this.route.snapshot.paramMap.get('id')!;
-    console.log("User ID:", this.id);
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      this.id = id;
 
-    if (this.id) {
-      // Récupération des données de l'utilisateur
-      this.service.getUserById(this.id).subscribe({
-        next: (res) => {
-          // On stocke temporairement les données
-          const fetchedUser = res.data ?? res;
-          console.log("User fetched:", fetchedUser);
+      this.employeeService.getUserById(id).subscribe({
+        next: (res: any) => {
+          // Pré-remplir le modèle user directement
+          this.user = res.data ?? res;
+          console.log("User fetched:", this.user);
 
-          // On attend 500ms avant d'assigner à "this.user"
+          // ⚡ setTimeout pour attendre 500ms avant d'afficher le formulaire
           setTimeout(() => {
-            this.user = fetchedUser; // Le formulaire s'affiche ici
+            this.user = this.user; // le formulaire s'affiche ici
           }, 500);
-
         },
-        
-        error: (err) => {
-          console.error("Error fetching user:", err);
-        }
+        error: (err) => console.error("Error fetching user:", err)
       });
     }
   }
 
   updateUser() {
-    if (!this.user) return;
+    if (this.employeeForm.invalid) {
+      alert("Veuillez remplir tous les champs !");
+      return;
+    }
 
-    // 🔹 Crée un payload sans l'ID pour Prisma
-    const payload = {
-      name: this.user.name,
-      email: this.user.email
-    };
+    const payload = this.employeeForm.value;
 
-    console.log("Données envoyées :", payload);
-
-    this.service.updateUserById(this.id, payload).subscribe({
+    this.employeeService.updateUserById(this.id, payload).subscribe({
       next: (res) => {
         console.log("User updated successfully:", res);
         this.router.navigate(['/accueil']);
       },
-      error: (err) => console.error("Error updating user:", err)
+      error: (err) => {
+        console.error("Error updating user:", err);
+        alert("Erreur lors de la mise à jour !");
+      }
     });
   }
-  goToAccueil() {
-  this.router.navigate(['/accueil']);
-}
 
+  goToAccueil() {
+    this.router.navigate(['/accueil']);
+  }
 }
