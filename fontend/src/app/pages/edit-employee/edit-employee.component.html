@@ -1,0 +1,53 @@
+@if (user) {
+<div class="form-container">
+  <div class="edit-card">
+    <div class="edit-header">
+      <div class="icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+      </div>
+      <h2 class="edit-title">Update Profile</h2>
+      <p class="edit-subtitle">Modify user information</p>
+    </div>
+
+    <form (ngSubmit)="updateUser()" #f="ngForm" class="compact-form">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text"
+               [(ngModel)]="user.name"
+               name="name"
+               required
+               placeholder="Enter name"
+               class="input-field"/>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email"
+               [(ngModel)]="user.email"
+               name="email"
+               required
+               placeholder="email@example.com"
+               class="input-field"/>
+      </div>
+
+      <div class="button-stack">
+        <button type="submit"
+                [disabled]="f.invalid"
+                class="btn-update">
+          Save Changes
+        </button>
+        <button type="button" (click)="goToAccueil()" class="btn-cancel">
+          Go Back
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+} @else {
+<div class="loading-state">
+  <div class="spinner-small"></div>
+  <p>Fetching user data...</p>
+</div>
+}
